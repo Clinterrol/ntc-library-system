@@ -1,4 +1,4 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -10,9 +10,10 @@
     :root { --bg:#0f172a; --card:#1e293b; --ink:#e5e7eb; --muted:#94a3b8; --brand:#60a5fa; --ok:#4ade80; --bad:#f87171; }
   }
   body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-  nav { background:var(--brand); padding:.75rem 1rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+  nav { background:var(--brand); padding:1.25rem 1.5rem; min-height:56px; display:flex; gap:1.25rem; flex-wrap:wrap; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,.2); }
   nav a, nav button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
-  nav .brand { font-weight:700; margin-right:auto; }
+  nav .brand { font-weight:700; font-size:1.4rem; margin-right:auto; display:flex; align-items:center; gap:.75rem; }
+  nav .brand img { height:48px; width:auto; }
   main { max-width:900px; margin:1.5rem auto; padding:0 1rem; }
   .card { background:var(--card); border-radius:10px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,.15); }
   table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid rgba(128,128,128,.25); }
@@ -23,12 +24,18 @@
   .msg.success { border-color:var(--ok); } .msg.error { border-color:var(--bad); }
   .ok { color:var(--ok); } .bad { color:var(--bad); } .muted { color:var(--muted); }
   .errorlist { color:var(--bad); margin:0 0 .3rem; padding-left:1rem; }
-  form p { margin:.5rem 0; } form label { display:block; font-size:.9rem; color:var(--muted); }
+  form p { margin:.75rem 0; } form label { display:block; font-size:.9rem; color:var(--muted); margin-bottom:.2rem; }
+  .auth { max-width:440px; margin:2.5rem auto; }
+  .auth h2 { text-align:center; margin-top:0; }
+  .auth input { width:100%; box-sizing:border-box; }
+  .auth .btn { width:100%; margin-top:.5rem; }
+  .helptext { display:block; font-size:.75rem; color:var(--muted); margin-top:.25rem; }
+  .helptext ul { margin:.2rem 0 0; padding-left:1.1rem; }
 </style>
 </head>
 <body>
 <nav>
-  <a class="brand" href="{% url 'book_list' %}">NTC Library</a>
+  <a class="brand" href="{% url 'book_list' %}"><img src="{% static 'library/ntc-logo.png' %}" alt="NTC logo" onerror="this.style.display='none'"><span>NTC Library</span></a>
   <a href="{% url 'book_list' %}">Books</a>
   {% if user.is_authenticated %}
     <a href="{% url 'my_loans' %}">My loans</a>
