@@ -1,0 +1,7 @@
+{% extends "library/base.html" %}
+{% block content %}
+<div class="card" style="max-width:480px">
+  <h2>Create a library account</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn" type="submit">Register</button></form>
+</div>
+{% endblock %}

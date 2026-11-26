@@ -1,0 +1,25 @@
+{% extends "library/base.html" %}
+{% block content %}
+<div class="card">
+  <form method="get">
+    <input name="q" placeholder="Search title, author, ISBN" value="{{ q }}">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+<div class="card table-wrap">
+<table>
+  <tr><th>Title</th><th>Author</th><th>Category</th><th>Available</th></tr>
+  {% for b in books %}
+  <tr>
+    <td><a href="{% url 'book_detail' b.pk %}">{{ b.title }}</a></td>
+    <td>{{ b.author }}</td><td>{{ b.category }}</td>
+    <td class="{% if b.is_available %}ok{% else %}bad{% endif %}">{{ b.copies_available }} / {{ b.copies_total }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="4" class="muted">No books found.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}NTC Library{% endblock %}</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --brand:#1d4ed8; --ok:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f172a; --card:#1e293b; --ink:#e5e7eb; --muted:#94a3b8; --brand:#60a5fa; --ok:#4ade80; --bad:#f87171; }
+  }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  nav { background:var(--brand); padding:.75rem 1rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; }
+  nav a, nav button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
+  nav .brand { font-weight:700; margin-right:auto; }
+  main { max-width:900px; margin:1.5rem auto; padding:0 1rem; }
+  .card { background:var(--card); border-radius:10px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+  table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid rgba(128,128,128,.25); }
+  .table-wrap { overflow-x:auto; }
+  input, select { padding:.45rem; border-radius:6px; border:1px solid rgba(128,128,128,.5); background:var(--card); color:var(--ink); }
+  .btn { background:var(--brand); color:#fff; border:0; padding:.5rem .9rem; border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; }
+  .msg { padding:.6rem .9rem; border-radius:6px; margin-bottom:.75rem; background:var(--card); border-left:4px solid var(--brand); }
+  .msg.success { border-color:var(--ok); } .msg.error { border-color:var(--bad); }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .muted { color:var(--muted); }
+  .errorlist { color:var(--bad); margin:0 0 .3rem; padding-left:1rem; }
+  form p { margin:.5rem 0; } form label { display:block; font-size:.9rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="{% url 'book_list' %}">NTC Library</a>
+  <a href="{% url 'book_list' %}">Books</a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'my_loans' %}">My loans</a>
+    {% if user.is_staff %}<a href="{% url 'overdue_list' %}">Overdue</a><a href="/admin/">Admin</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button type="submit">Log out ({{ user.username }})</button></form>
+  {% else %}
+    <a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Register</a>
+  {% endif %}
+</nav>
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

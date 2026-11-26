@@ -1,0 +1,12 @@
+{% extends "library/base.html" %}
+{% block content %}
+<h2>Overdue books</h2>
+<div class="card table-wrap">
+<table>
+  <tr><th>Book</th><th>Member</th><th>Student ID</th><th>Due</th></tr>
+  {% for r in records %}
+  <tr><td>{{ r.book.title }}</td><td>{{ r.member.user.get_full_name }}</td><td>{{ r.member.student_id }}</td><td class="bad">{{ r.due_date|date:"M d, Y" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="muted">Nothing overdue.</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}
