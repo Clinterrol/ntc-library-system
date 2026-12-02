@@ -5,49 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}NTC Library{% endblock %}</title>
 <style>
-  :root { --bg:#f6f7fb; --card:#fff; --ink:#1f2937; --muted:#6b7280; --brand:#1d4ed8; --ok:#15803d; --bad:#b91c1c; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#0f172a; --card:#1e293b; --ink:#e5e7eb; --muted:#94a3b8; --brand:#60a5fa; --ok:#4ade80; --bad:#f87171; }
+  :root{--navy:#0f2147;--blue:#1e3a8a;--gold:#c8a24a;--cream:#f7f4ec;--card:#fff;--ink:#1b2433;--muted:#6b7280;--line:#e6e0d2;--ok:#157347;--okbg:#e3f4ea;--bad:#b42318;--badbg:#fde8e6;--shadow:0 6px 20px rgba(15,33,71,.08)}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+  h1,h2,h3,.brand strong{font-family:Georgia,"Times New Roman",serif}
+  a{color:var(--blue)}
+  .muted{color:var(--muted)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+
+
+  /* header */
+  .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(120deg,var(--navy),var(--blue));border-bottom:3px solid var(--gold);transition:box-shadow .25s}
+  .topbar.scrolled{box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .topbar-in{max-width:1100px;margin:0 auto;padding:.9rem 1.25rem;display:flex;align-items:center;gap:1.5rem}
+  .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:#fff;margin-right:auto}
+  .brand img{height:46px;width:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+  .bookmark{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12);display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
+  .bookmark svg{width:24px;height:24px;stroke:var(--gold)}
+  .brand-text{display:flex;flex-direction:column;line-height:1.15}
+  .brand strong{font-size:1.35rem;letter-spacing:.3px}
+  .brand small{font-size:.7rem;letter-spacing:1.5px;text-transform:uppercase;color:#d6c38a}
+  .links{display:flex;align-items:center;gap:.25rem}
+  .links form{margin:0}
+  .links a,.links button{color:#e8eefc;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;padding:.5rem .85rem;border-radius:999px;transition:background .2s,color .2s}
+  .links a:hover,.links button:hover{background:rgba(255,255,255,.14);color:#fff}
+  .links a.active{background:rgba(200,162,74,.25);color:#fff}
+  .links a.cta{background:var(--gold);color:var(--navy);font-weight:600}
+  .links a.cta:hover{background:#d8b45c}
+  .burger{display:none;background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer}
+  @media(max-width:780px){
+    .burger{display:block}
+    .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--navy);padding:.75rem 1rem 1rem;border-bottom:3px solid var(--gold)}
+    body.menu-open .links{display:flex}
   }
-  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--ink); }
-  nav { background:var(--brand); padding:1.25rem 1.5rem; min-height:56px; display:flex; gap:1.25rem; flex-wrap:wrap; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,.2); }
-  nav a, nav button { color:#fff; text-decoration:none; background:none; border:0; font:inherit; cursor:pointer; }
-  nav .brand { font-weight:700; font-size:1.4rem; margin-right:auto; display:flex; align-items:center; gap:.75rem; }
-  nav .brand img { height:48px; width:auto; }
-  main { max-width:900px; margin:1.5rem auto; padding:0 1rem; }
-  .card { background:var(--card); border-radius:10px; padding:1rem; margin-bottom:1rem; box-shadow:0 1px 3px rgba(0,0,0,.15); }
-  table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:.5rem; border-bottom:1px solid rgba(128,128,128,.25); }
-  .table-wrap { overflow-x:auto; }
-  input, select { padding:.45rem; border-radius:6px; border:1px solid rgba(128,128,128,.5); background:var(--card); color:var(--ink); }
-  .btn { background:var(--brand); color:#fff; border:0; padding:.5rem .9rem; border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; }
-  .msg { padding:.6rem .9rem; border-radius:6px; margin-bottom:.75rem; background:var(--card); border-left:4px solid var(--brand); }
-  .msg.success { border-color:var(--ok); } .msg.error { border-color:var(--bad); }
-  .ok { color:var(--ok); } .bad { color:var(--bad); } .muted { color:var(--muted); }
-  .errorlist { color:var(--bad); margin:0 0 .3rem; padding-left:1rem; }
-  form p { margin:.75rem 0; } form label { display:block; font-size:.9rem; color:var(--muted); margin-bottom:.2rem; }
-  .auth { max-width:440px; margin:2.5rem auto; }
-  .auth h2 { text-align:center; margin-top:0; }
-  .auth input { width:100%; box-sizing:border-box; }
-  .auth .btn { width:100%; margin-top:.5rem; }
-  .helptext { display:block; font-size:.75rem; color:var(--muted); margin-top:.25rem; }
-  .helptext ul { margin:.2rem 0 0; padding-left:1.1rem; }
+
+
+  main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:1.75rem 1.25rem 3rem}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem;border-top:1px solid var(--line);background:#fff}
+
+
+  /* hero + search */
+  .hero{background:linear-gradient(135deg,var(--navy),var(--blue) 70%);color:#fff;border-radius:20px;padding:2.2rem 2rem;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:1.5rem}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(200,162,74,.4),transparent 70%)}
+  .hero h1{margin:0 0 .35rem;font-size:2rem}
+  .hero p{margin:0 0 1.25rem;color:#d8e2fb;max-width:560px}
+  .search{display:flex;gap:.6rem;flex-wrap:wrap;position:relative;z-index:1}
+  .search .field{flex:1;min-width:220px;position:relative}
+  .search .field svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted)}
+  .search input[type=search]{width:100%;padding:.8rem 1rem .8rem 2.6rem;border-radius:999px;border:2px solid transparent;font-size:1rem;background:#fff;color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s}
+  .search input[type=search]:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,162,74,.25)}
+
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 1rem}
+  .chip{padding:.4rem .9rem;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:.9rem;transition:all .2s}
+  .chip:hover{border-color:var(--gold);transform:translateY(-1px)}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .toggle{margin-left:auto;display:flex;align-items:center;gap:.45rem;font-size:.9rem;color:var(--muted);cursor:pointer;user-select:none}
+  .count{color:var(--muted);font-size:.9rem;margin:0 0 .75rem}
+
+
+  /* book cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.25rem}
+  .book{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);transition:transform .25s,box-shadow .25s;animation:rise .5s both;animation-delay:calc(var(--i,0)*45ms)}
+  .book:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(15,33,71,.18)}
+  .cover{position:relative;height:170px;display:flex;flex-direction:column;justify-content:flex-end;padding:1rem 1rem 1rem 1.6rem;color:#fff;overflow:hidden}
+  .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:rgba(0,0,0,.25);box-shadow:inset -2px 0 0 rgba(255,255,255,.18)}
+  .cover svg{position:absolute;right:14px;top:14px;width:38px;height:38px;stroke:rgba(255,255,255,.55)}
+  .cover .cat{font-size:.7rem;text-transform:uppercase;letter-spacing:1.6px;color:#f2dca0}
+  .cover h3{margin:.25rem 0 0;font-size:1.05rem;line-height:1.25;text-shadow:0 1px 3px rgba(0,0,0,.35);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .c1,.c7{background:linear-gradient(145deg,#1e3a8a,#0f2147)} .c2,.c8{background:linear-gradient(145deg,#7a1f3d,#3d0f20)}
+  .c3,.c9{background:linear-gradient(145deg,#14532d,#0a2e19)} .c4{background:linear-gradient(145deg,#8a5a12,#4a2f08)}
+  .c5{background:linear-gradient(145deg,#4c1d95,#26104d)} .c0,.c6{background:linear-gradient(145deg,#0e5a6b,#073540)}
+  .meta{padding:.8rem 1rem 1rem;display:flex;flex-direction:column;gap:.45rem}
+  .meta .by{color:var(--muted);font-size:.9rem}
+  .pill{display:inline-block;padding:.2rem .65rem;border-radius:999px;font-size:.78rem;font-weight:600;width:fit-content}
+  .pill.ok{background:var(--okbg);color:var(--ok)} .pill.out{background:var(--badbg);color:var(--bad)} .pill.done{background:#eceff4;color:#516074}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+
+  /* generic cards, buttons, tables, forms */
+  .card{background:var(--card);border-radius:16px;padding:1.25rem;margin-bottom:1.25rem;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .page-head h1{margin:0 0 .2rem} .page-head p{margin:0 0 1.25rem}
+  .btn{display:inline-block;background:linear-gradient(135deg,var(--gold),#b8922f);color:var(--navy);border:0;padding:.7rem 1.4rem;border-radius:999px;font-weight:700;font-size:1rem;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 12px rgba(168,132,47,.35)}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(168,132,47,.45)}
+  .btn.small{padding:.35rem .9rem;font-size:.85rem}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:.75rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.6rem .6rem;border-bottom:2px solid var(--line)}
+  td{padding:.75rem .6rem;border-bottom:1px solid var(--line)}
+  tbody tr:hover,table tr:hover td{background:#faf7ef}
+  .auth{max-width:440px;margin:2.5rem auto;padding:2rem;border-top:4px solid var(--gold)}
+  .auth h2{text-align:center;margin-top:0;font-size:1.6rem}
+  .auth input{width:100%;padding:.7rem .85rem;border:1px solid #cfc8b6;border-radius:10px;font-size:1rem;background:#fff;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+  .auth input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(30,58,138,.15)}
+  .auth .btn{width:100%;margin-top:.5rem}
+  form p{margin:.75rem 0} form label{display:block;font-size:.9rem;color:var(--muted);margin-bottom:.2rem}
+  .helptext{display:block;font-size:.75rem;color:var(--muted);margin-top:.25rem}
+  .helptext ul{margin:.2rem 0 0;padding-left:1.1rem}
+  .errorlist{color:var(--bad);margin:0 0 .3rem;padding-left:1rem;font-size:.85rem}
+
+
+  /* detail page */
+  .back{display:inline-block;margin-bottom:1rem;text-decoration:none;font-weight:600}
+  .detail{display:grid;grid-template-columns:260px 1fr;gap:2rem;align-items:start;padding:1.75rem}
+  .cover.big{height:340px;border-radius:14px;box-shadow:0 14px 30px rgba(15,33,71,.3)}
+  .cover.big h3{font-size:1.35rem}
+  .info h1{margin:0;font-size:2rem} .info .by{color:var(--muted);margin:.2rem 0 .8rem;font-size:1.1rem}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.25rem 0}
+  .facts div{background:var(--cream);border-radius:12px;padding:.7rem .9rem}
+  .facts dt{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)} .facts dd{margin:.1rem 0 0;font-weight:600}
+  @media(max-width:700px){.detail{grid-template-columns:1fr}.cover.big{height:240px}}
+
+
+  /* confirm modal */
+  .modal-back{position:fixed;inset:0;background:rgba(15,33,71,.55);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;padding:1rem}
+  .modal-back.show{display:flex}
+  .modal{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:1.75rem;border-top:4px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.35);animation:rise .25s both}
+  .modal h3{margin:0 0 .4rem;font-size:1.3rem}
+  .modal p{margin:0 0 1.25rem;color:var(--muted)}
+  .modal-actions{display:flex;gap:.6rem;justify-content:flex-end}
+  .btn.ghost{background:#eceff4;color:var(--ink);box-shadow:none}
+
+
+  /* toasts */
+  .toasts{position:fixed;top:86px;right:16px;z-index:100;display:flex;flex-direction:column;gap:.5rem;max-width:340px}
+  .toast{background:#fff;border-left:5px solid var(--blue);padding:.7rem 1rem;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.18);display:flex;gap:.75rem;align-items:flex-start;animation:slide .35s both}
+  .toast.success{border-color:var(--ok)} .toast.error{border-color:var(--bad)}
+  .toast button{margin-left:auto;background:none;border:0;font-size:1.1rem;cursor:pointer;color:var(--muted)}
+  @keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<nav>
-  <a class="brand" href="{% url 'book_list' %}"><img src="{% static 'library/ntc-logo.png' %}" alt="NTC logo" onerror="this.style.display='none'"><span>NTC Library</span></a>
-  <a href="{% url 'book_list' %}">Books</a>
-  {% if user.is_authenticated %}
-    <a href="{% url 'my_loans' %}">My loans</a>
-    {% if user.is_staff %}<a href="{% url 'overdue_list' %}">Overdue</a><a href="/admin/">Admin</a>{% endif %}
-    <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button type="submit">Log out ({{ user.username }})</button></form>
-  {% else %}
-    <a href="{% url 'login' %}">Log in</a><a href="{% url 'register' %}">Register</a>
-  {% endif %}
-</nav>
-<main>
-  {% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</main>
+<header class="topbar" id="topbar"><div class="topbar-in">
+  <a class="brand" href="{% url 'book_list' %}">
+    <img src="{% static 'library/ntc-logo.png' %}" alt="NTC logo" onerror="this.style.display='none'">
+    <span class="brand-text"><strong>NTC Library</strong><small>Book Borrowing System</small></span>
+  </a>
+  <button class="burger" type="button" aria-label="Toggle menu" onclick="document.body.classList.toggle('menu-open')">&#9776;</button>
+  <nav class="links">
+    <a href="{% url 'book_list' %}" class="{% if request.path == '/' %}active{% endif %}">Books</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'my_loans' %}" class="{% if request.path == '/my-loans/' %}active{% endif %}">My loans</a>
+      {% if user.is_staff %}<a href="{% url 'overdue_list' %}" class="{% if request.path == '/overdue/' %}active{% endif %}">Overdue</a><a href="/admin/">Admin</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out ({{ user.username }})</button></form>
+    {% else %}
+      <a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Log in</a>
+      <a class="cta" href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </nav>
+</div></header>
+
+
+<div class="toasts">
+  {% for m in messages %}<div class="toast {{ m.tags }}"><span>{{ m }}</span><button type="button" onclick="this.parentElement.remove()">&times;</button></div>{% endfor %}
+</div>
+
+
+<main>{% block content %}{% endblock %}</main>
+<footer>&copy; 2026 National Teachers College &middot; Library Book Borrowing System</footer>
+
+
+<div class="modal-back" id="confirmModal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3 id="cmTitle">Please confirm</h3>
+    <p id="cmText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost small" id="cmNo">Cancel</button>
+      <button type="button" class="btn small" id="cmYes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  (function(){
+    var bar=document.getElementById('topbar');
+    function onScroll(){bar.classList.toggle('scrolled',window.scrollY>8)}
+    window.addEventListener('scroll',onScroll);onScroll();
+    document.querySelectorAll('.toast').forEach(function(t){
+      setTimeout(function(){t.style.transition='opacity .4s';t.style.opacity=0;setTimeout(function(){t.remove()},400)},5000);
+    });
+
+    /* confirm modal */
+    var modal=document.getElementById('confirmModal'), pending=null;
+    function closeModal(){modal.classList.remove('show');pending=null}
+    document.addEventListener('submit',function(e){
+      var f=e.target, msg=f.dataset.confirm;
+      if(!msg||f.dataset.ok) return;
+      e.preventDefault();
+      pending=f;
+      document.getElementById('cmTitle').textContent=f.dataset.title||'Please confirm';
+      document.getElementById('cmText').textContent=msg;
+      document.getElementById('cmYes').textContent=f.dataset.yes||'Confirm';
+      modal.classList.add('show');
+    });
+    document.getElementById('cmYes').addEventListener('click',function(){
+      if(pending){pending.dataset.ok='1';pending.submit();}
+    });
+    document.getElementById('cmNo').addEventListener('click',closeModal);
+    modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+  })();
+</script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

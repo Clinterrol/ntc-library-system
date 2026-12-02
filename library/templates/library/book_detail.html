@@ -1,16 +1,35 @@
 {% extends "library/base.html" %}
-{% block title %}{{ book.title }}{% endblock %}
+{% block title %}{{ book.title }} · NTC Library{% endblock %}
 {% block content %}
-<div class="card">
-  <h2>{{ book.title }}</h2>
-  <p>by {{ book.author }} &middot; {{ book.category }} &middot; ISBN {{ book.isbn }}</p>
-  <p class="{% if book.is_available %}ok{% else %}bad{% endif %}">{{ book.copies_available }} of {{ book.copies_total }} copies available</p>
-  {% if user.is_authenticated %}
-    {% if book.is_available %}
-      <form method="post" action="{% url 'borrow' book.pk %}">{% csrf_token %}<button class="btn" type="submit">Borrow this book</button></form>
+<a class="back" href="{% url 'book_list' %}">&larr; Back to catalog</a>
+<div class="card detail">
+  <div class="cover big c{{ book.pk|stringformat:'s'|slice:'-1:' }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span class="cat">{{ book.category }}</span>
+    <h3>{{ book.title }}</h3>
+  </div>
+  <div class="info">
+    <h1>{{ book.title }}</h1>
+    <p class="by">by {{ book.author }}</p>
+    <span class="pill {% if book.is_available %}ok{% else %}out{% endif %}">{% if book.is_available %}Available{% else %}Currently unavailable{% endif %}</span>
+    <dl class="facts">
+      <div><dt>Category</dt><dd>{{ book.category }}</dd></div>
+      <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+      <div><dt>Copies</dt><dd>{{ book.copies_available }} of {{ book.copies_total }} on the shelf</dd></div>
+      <div><dt>Loan period</dt><dd>7 days</dd></div>
+    </dl>
+    {% if user.is_authenticated %}
+      {% if book.is_available %}
+        <form method="post" action="{% url 'borrow' book.pk %}"
+              data-title="Borrow this book" data-confirm="You'll have this book for 7 days." data-yes="Borrow">{% csrf_token %}
+          <button class="btn" type="submit">Borrow this book</button>
+        </form>
+      {% else %}
+        <p class="muted">All copies are on loan. Please check again soon.</p>
+      {% endif %}
+    {% else %}
+      <p><a class="btn" href="{% url 'login' %}?next={{ request.path }}">Log in to borrow</a></p>
     {% endif %}
-  {% else %}
-    <p><a href="{% url 'login' %}?next={{ request.path }}">Log in</a> to borrow.</p>
-  {% endif %}
+  </div>
 </div>
 {% endblock %}

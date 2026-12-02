@@ -1,25 +1,69 @@
 {% extends "library/base.html" %}
+{% block title %}Catalog · NTC Library{% endblock %}
 {% block content %}
-<div class="card">
-  <form method="get">
-    <input name="q" placeholder="Search title, author, ISBN" value="{{ q }}">
-    <select name="category">
-      <option value="">All categories</option>
-      {% for c in categories %}<option value="{{ c.id }}" {% if selected_category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
-    </select>
+<section class="hero">
+  <h1>Find your next great read</h1>
+  <p>Search the NTC library catalog, check availability, and borrow in a few clicks.</p>
+  <form class="search" method="get">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="live" type="search" name="q" value="{{ q }}" placeholder="Search by title, author, or ISBN" autocomplete="off">
+    </div>
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
     <button class="btn" type="submit">Search</button>
   </form>
+</section>
+
+
+<div class="toolbar">
+  <a class="chip {% if not selected_category %}active{% endif %}" href="{% url 'book_list' %}">All</a>
+  {% for c in categories %}
+    <a class="chip {% if selected_category == c.id|stringformat:'s' %}active{% endif %}" href="?category={{ c.id }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ c.name }}</a>
+  {% endfor %}
+  <label class="toggle"><input type="checkbox" id="onlyAvail"> Available only</label>
 </div>
-<div class="card table-wrap">
-<table>
-  <tr><th>Title</th><th>Author</th><th>Category</th><th>Available</th></tr>
+
+
+<p class="count"><span id="shown">{{ books|length }}</span> of {{ books|length }} books</p>
+<div class="grid">
   {% for b in books %}
-  <tr>
-    <td><a href="{% url 'book_detail' b.pk %}">{{ b.title }}</a></td>
-    <td>{{ b.author }}</td><td>{{ b.category }}</td>
-    <td class="{% if b.is_available %}ok{% else %}bad{% endif %}">{{ b.copies_available }} / {{ b.copies_total }}</td>
-  </tr>
-  {% empty %}<tr><td colspan="4" class="muted">No books found.</td></tr>{% endfor %}
-</table>
+  <a class="book" href="{% url 'book_detail' b.pk %}" style="--i:{{ forloop.counter0 }}"
+     data-title="{{ b.title|lower }}" data-author="{{ b.author|lower }}" data-isbn="{{ b.isbn }}" data-avail="{{ b.copies_available }}">
+    <div class="cover c{{ b.pk|stringformat:'s'|slice:'-1:' }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="cat">{{ b.category }}</span>
+      <h3>{{ b.title }}</h3>
+    </div>
+    <div class="meta">
+      <span class="by">{{ b.author }}</span>
+      <span class="pill {% if b.is_available %}ok{% else %}out{% endif %}">{% if b.is_available %}{{ b.copies_available }} of {{ b.copies_total }} available{% else %}Unavailable{% endif %}</span>
+    </div>
+  </a>
+  {% empty %}
+  <p class="muted">No books found.</p>
+  {% endfor %}
 </div>
+<p id="none" class="muted" style="display:none">No books match your search.</p>
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+  (function(){
+    var q=document.getElementById('live'), only=document.getElementById('onlyAvail'),
+        cards=[].slice.call(document.querySelectorAll('.book')),
+        shown=document.getElementById('shown'), none=document.getElementById('none');
+    function run(){
+      var t=q.value.trim().toLowerCase(), n=0;
+      cards.forEach(function(c){
+        var hit=(!t||c.dataset.title.indexOf(t)>-1||c.dataset.author.indexOf(t)>-1||c.dataset.isbn.indexOf(t)>-1)
+                &&(!only.checked||+c.dataset.avail>0);
+        c.style.display=hit?'':'none'; if(hit)n++;
+      });
+      shown.textContent=n;
+      none.style.display=(n||!cards.length)?'none':'block';
+    }
+    q.addEventListener('input',run); only.addEventListener('change',run); run();
+  })();
+</script>
 {% endblock %}
